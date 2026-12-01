@@ -6,6 +6,7 @@ data/
 # Trained weights and exports are rebuilt by the scripts; commit only the small sample model if needed.
 models/*.pt
 exported/
+demo/
 
 __pycache__/
 *.pyc

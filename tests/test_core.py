@@ -1,5 +1,7 @@
 """Tests for the core functions: splits, loading, references, the noise model, and the scores."""
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -230,3 +232,54 @@ def test_choose_k_rises_until_halves_agree():
     refs = [(a + b) / 2 for a, b in halves]
     k, T, tried = spots.choose_k(refs, halves, target=0.9)
     assert k > spots.K_GRID[0] and tried[-1]["f1"] >= 0.9
+
+
+# ---- deployment --------------------------------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def exported(tmp_path_factory):
+    """A randomly initialised U-Net exported to ONNX: tests the export, not the training."""
+    import torch
+    from fmd_denoise import deploy
+    from fmd_denoise.n2n import SmallUNet
+    torch.manual_seed(0)
+    net = SmallUNet().eval()
+    path = deploy.export(net, tmp_path_factory.mktemp("onnx") / "n2n.onnx")
+    return net, path
+
+
+def test_onnx_export_matches_pytorch_at_any_size(exported):
+    import onnxruntime as ort
+    from fmd_denoise import deploy
+    from fmd_denoise.n2n import denoise
+    net, path = exported
+    assert not list(path.parent.glob("*.data"))                 # weights inside the one file
+    session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+    rng = np.random.default_rng(0)
+    for shape in [(64, 64), (66, 97)]:                         # the second needs padding
+        raw = rng.integers(1, 255, shape).astype(np.float32)
+        expected = denoise(net, raw - data.BLACK, "cpu") + data.BLACK
+        np.testing.assert_allclose(deploy.run(session, raw), expected, atol=1e-3)
+
+
+def test_command_line_tool_processes_a_folder(exported, tmp_path):
+    import subprocess
+    import sys
+    import cv2
+    _, model = exported
+    (tmp_path / "in").mkdir()
+    (tmp_path / "ref").mkdir()
+    rng = np.random.default_rng(1)
+    frame = rng.integers(1, 60, (48, 52)).astype(np.uint8)
+    cv2.imwrite(str(tmp_path / "in" / "a.png"), frame)
+    (tmp_path / "in" / "desktop.ini").write_text("")            # ignored
+    np.save(tmp_path / "ref" / "a.npy", np.full((48, 52), 20, np.float16))
+    repo = Path(__file__).resolve().parents[1]
+    run = subprocess.run([sys.executable, str(repo / "denoise_fmd.py"), str(tmp_path / "in"), str(tmp_path / "out"),
+                          "--model", str(model), "--reference", str(tmp_path / "ref")],
+                         capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr
+    assert "PSNR against the reference" in run.stdout
+    out = cv2.imread(str(tmp_path / "out" / "a.png"), cv2.IMREAD_UNCHANGED)
+    assert out.shape == (48, 52) and out.dtype == np.uint8
+    assert (tmp_path / "out" / "a_16bit.png").exists() and (tmp_path / "out" / "a_before_after.png").exists()
