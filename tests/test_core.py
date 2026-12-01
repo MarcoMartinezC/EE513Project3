@@ -131,3 +131,30 @@ def test_corrected_psnr_matches_truth_on_known_answer(tmp_path):
         truth = metrics.psnr(clean, est, mask)
         assert metrics.psnr_corrected(ref, est, model, 49, mask) == pytest.approx(truth, abs=0.25)
         assert metrics.psnr(ref, est, mask) < truth          # uncorrected is pessimistic
+
+
+# ---- Noise2Noise ---------------------------------------------------------------------------
+
+def test_pair_sampler_uses_only_training_fields_and_distinct_frames(fake_root):
+    from fmd_denoise.n2n import PairSampler
+    root, _ = fake_root
+    sampler = PairSampler(root, ["Confocal_FISH"])
+    assert len(sampler.stacks["Confocal_FISH"]) == len(data.TRAIN_FIELDS) - 1      # field 9 excluded
+    x_in, x_tg = sampler.sample(16, 32, np.random.default_rng(0))
+    assert x_in.shape == x_tg.shape == (16, 1, 32, 32)
+    assert all(not np.array_equal(a, b) for a, b in zip(x_in, x_tg))   # two different noisy frames
+
+
+def test_pair_sampler_refuses_test_fields(fake_root):
+    from fmd_denoise.n2n import PairSampler
+    root, _ = fake_root
+    with pytest.raises(ValueError):
+        PairSampler(root, ["Confocal_FISH"], fields=(1, 17))
+
+
+def test_denoise_keeps_shape_for_any_size():
+    import torch
+    from fmd_denoise.n2n import SmallUNet, denoise
+    torch.manual_seed(0)
+    out = denoise(SmallUNet(), np.zeros((37, 50), np.float32), "cpu")
+    assert out.shape == (37, 50)

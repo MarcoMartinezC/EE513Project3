@@ -47,10 +47,22 @@ uncorrected score is about 0.6 dB low (`tests/test_core.py`).
 
 ```
 pip install -r requirements.txt          # or use the course environment
-python -m pytest                         # 20 tests, a few seconds
+python -m pytest                         # 23 tests, a few seconds
 python scripts/fit_noise_model.py --data path/to/dataset
 python scripts/run_baselines.py   --data path/to/dataset
+for s in 1 2 3; do python scripts/train_n2n.py --data path/to/dataset --seed $s; done
+python scripts/evaluate_n2n.py    --data path/to/dataset --seeds 1 2 3
+python scripts/report.py                 # the results table
 ```
+
+## Method
+
+Noise2Noise (Lehtinen et al., 2018): lecture 11's small U-Net (466k parameters), trained to map one
+raw frame of a training field to another raw frame of the same field, with squared error. The noise
+in two frames is independent and averages to the signal, so the network learns the clean image
+without ever seeing one. One model serves all five configurations. Its weights are chosen by PSNR on
+the tuning fields; the test fields are loaded only by `scripts/evaluate_n2n.py`. Three seeds are
+trained, and a difference smaller than their spread is not claimed.
 
 ## Results
 

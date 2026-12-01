@@ -27,18 +27,10 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fmd_denoise import data, metrics
 from fmd_denoise.baselines import METHODS
+from fmd_denoise.evaluation import RESULTS_HEADER, frames_of, merge_csv
 from fmd_denoise.noise import load_models
 
 REPO = Path(__file__).resolve().parents[1]
-
-
-def frames_of(root, config, field, split, n):
-    """The first n frames of a field of the given split, each with its leave-one-out reference."""
-    data.require_split(field, split)
-    stack = data.load_stack(root, config, field)
-    mask = ~data.saturated_mask(stack)
-    for k in range(min(n, len(stack))):
-        yield k, data.signal(stack[k]), data.loo_reference(stack, k), mask, len(stack) - 1
 
 
 def tune(root, config, model, method, tune_frames, writer):
@@ -93,21 +85,6 @@ def summarize(rows):
         print(f"| {config} | " + " | ".join(cells) + " |")
 
 
-def merge_csv(path, header, new_rows, replaced):
-    """Rows already in path whose (config, method) was not rerun, then the new rows. So a rerun of
-    one method or one configuration keeps every other result."""
-    kept = []
-    if path.exists():
-        with open(path, newline="") as fh:
-            for r in csv.DictReader(fh):
-                if (r["config"], r["method"]) not in replaced:
-                    kept.append([r[h] for h in header])
-    with open(path, "w", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(header)
-        w.writerows(kept + new_rows)
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--data", help="the dataset folder (or set FMD_ROOT)")
@@ -160,8 +137,7 @@ def main():
                     pc = metrics.psnr_corrected(ref, est, model, n_other, mask)
                     test_rows.append([config, f, k, method, json.dumps(params), f"{p:.4f}", f"{pc:.4f}",
                                       f"{s:.4f}", f"{sec:.3f}"])
-    header = ["config", "field", "frame", "method", "params", "psnr", "psnr_corrected", "ssim", "seconds"]
-    merge_csv(results / "baseline_test.csv", header, test_rows, replaced)
+    merge_csv(results / "baseline_test.csv", RESULTS_HEADER, test_rows, replaced)
 
     with open(results / "baseline_test.csv", newline="") as fh:
         rows = [{"config": r["config"], "field": int(r["field"]), "method": r["method"], "psnr": float(r["psnr"])}
