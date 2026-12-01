@@ -5,67 +5,87 @@ Confocal_BPAE_B,BM3D,"{""strength"": 1.0}",36.974
 Confocal_BPAE_B,BM3D,"{""strength"": 1.15}",36.945
 Confocal_BPAE_B,BM3D,"{""strength"": 1.3}",36.851
 Confocal_BPAE_B,BM3D,"{""strength"": 1.5}",36.705
-Confocal_BPAE_B,NLM,"{""h"": 0.6, ""patch"": 5, ""dist"": 6}",36.294
-Confocal_BPAE_B,NLM,"{""h"": 0.8, ""patch"": 5, ""dist"": 6}",36.127
-Confocal_BPAE_B,NLM,"{""h"": 1.0, ""patch"": 5, ""dist"": 6}",35.869
-Confocal_BPAE_B,NLM,"{""h"": 1.2, ""patch"": 5, ""dist"": 6}",35.607
-Confocal_BPAE_B,NLM,"{""h"": 0.6, ""patch"": 7, ""dist"": 6}",36.286
-Confocal_BPAE_B,NLM,"{""h"": 0.8, ""patch"": 7, ""dist"": 6}",36.104
-Confocal_BPAE_B,NLM,"{""h"": 1.0, ""patch"": 7, ""dist"": 6}",35.824
-Confocal_BPAE_B,NLM,"{""h"": 1.2, ""patch"": 7, ""dist"": 6}",35.546
 Confocal_BPAE_G,BM3D,"{""strength"": 0.7}",30.935
 Confocal_BPAE_G,BM3D,"{""strength"": 0.85}",31.662
 Confocal_BPAE_G,BM3D,"{""strength"": 1.0}",31.770
 Confocal_BPAE_G,BM3D,"{""strength"": 1.15}",31.670
 Confocal_BPAE_G,BM3D,"{""strength"": 1.3}",31.506
 Confocal_BPAE_G,BM3D,"{""strength"": 1.5}",31.257
-Confocal_BPAE_G,NLM,"{""h"": 0.6, ""patch"": 5, ""dist"": 6}",30.782
-Confocal_BPAE_G,NLM,"{""h"": 0.8, ""patch"": 5, ""dist"": 6}",30.462
-Confocal_BPAE_G,NLM,"{""h"": 1.0, ""patch"": 5, ""dist"": 6}",30.030
-Confocal_BPAE_G,NLM,"{""h"": 1.2, ""patch"": 5, ""dist"": 6}",29.600
-Confocal_BPAE_G,NLM,"{""h"": 0.6, ""patch"": 7, ""dist"": 6}",30.789
-Confocal_BPAE_G,NLM,"{""h"": 0.8, ""patch"": 7, ""dist"": 6}",30.392
-Confocal_BPAE_G,NLM,"{""h"": 1.0, ""patch"": 7, ""dist"": 6}",29.887
-Confocal_BPAE_G,NLM,"{""h"": 1.2, ""patch"": 7, ""dist"": 6}",29.419
 Confocal_BPAE_R,BM3D,"{""strength"": 0.7}",35.091
 Confocal_BPAE_R,BM3D,"{""strength"": 0.85}",35.625
 Confocal_BPAE_R,BM3D,"{""strength"": 1.0}",35.715
 Confocal_BPAE_R,BM3D,"{""strength"": 1.15}",35.615
 Confocal_BPAE_R,BM3D,"{""strength"": 1.3}",35.436
 Confocal_BPAE_R,BM3D,"{""strength"": 1.5}",35.137
-Confocal_BPAE_R,NLM,"{""h"": 0.6, ""patch"": 5, ""dist"": 6}",34.661
-Confocal_BPAE_R,NLM,"{""h"": 0.8, ""patch"": 5, ""dist"": 6}",34.327
-Confocal_BPAE_R,NLM,"{""h"": 1.0, ""patch"": 5, ""dist"": 6}",33.754
-Confocal_BPAE_R,NLM,"{""h"": 1.2, ""patch"": 5, ""dist"": 6}",33.171
-Confocal_BPAE_R,NLM,"{""h"": 0.6, ""patch"": 7, ""dist"": 6}",34.491
-Confocal_BPAE_R,NLM,"{""h"": 0.8, ""patch"": 7, ""dist"": 6}",34.063
-Confocal_BPAE_R,NLM,"{""h"": 1.0, ""patch"": 7, ""dist"": 6}",33.338
-Confocal_BPAE_R,NLM,"{""h"": 1.2, ""patch"": 7, ""dist"": 6}",32.685
 Confocal_FISH,BM3D,"{""strength"": 0.7}",37.964
 Confocal_FISH,BM3D,"{""strength"": 0.85}",38.875
 Confocal_FISH,BM3D,"{""strength"": 1.0}",38.966
 Confocal_FISH,BM3D,"{""strength"": 1.15}",38.875
 Confocal_FISH,BM3D,"{""strength"": 1.3}",38.729
 Confocal_FISH,BM3D,"{""strength"": 1.5}",38.512
-Confocal_FISH,NLM,"{""h"": 0.6, ""patch"": 5, ""dist"": 6}",37.466
-Confocal_FISH,NLM,"{""h"": 0.8, ""patch"": 5, ""dist"": 6}",37.112
-Confocal_FISH,NLM,"{""h"": 1.0, ""patch"": 5, ""dist"": 6}",36.722
-Confocal_FISH,NLM,"{""h"": 1.2, ""patch"": 5, ""dist"": 6}",36.382
-Confocal_FISH,NLM,"{""h"": 0.6, ""patch"": 7, ""dist"": 6}",37.255
-Confocal_FISH,NLM,"{""h"": 0.8, ""patch"": 7, ""dist"": 6}",36.826
-Confocal_FISH,NLM,"{""h"": 1.0, ""patch"": 7, ""dist"": 6}",36.432
-Confocal_FISH,NLM,"{""h"": 1.2, ""patch"": 7, ""dist"": 6}",36.117
 Confocal_MICE,BM3D,"{""strength"": 0.7}",35.896
 Confocal_MICE,BM3D,"{""strength"": 0.85}",37.965
 Confocal_MICE,BM3D,"{""strength"": 1.0}",38.552
 Confocal_MICE,BM3D,"{""strength"": 1.15}",38.579
 Confocal_MICE,BM3D,"{""strength"": 1.3}",38.440
 Confocal_MICE,BM3D,"{""strength"": 1.5}",38.178
+Confocal_BPAE_B,NLM,"{""h"": 0.3, ""patch"": 5, ""dist"": 6}",36.126
+Confocal_BPAE_B,NLM,"{""h"": 0.4, ""patch"": 5, ""dist"": 6}",36.236
+Confocal_BPAE_B,NLM,"{""h"": 0.5, ""patch"": 5, ""dist"": 6}",36.298
+Confocal_BPAE_B,NLM,"{""h"": 0.6, ""patch"": 5, ""dist"": 6}",36.294
+Confocal_BPAE_B,NLM,"{""h"": 0.7, ""patch"": 5, ""dist"": 6}",36.230
+Confocal_BPAE_B,NLM,"{""h"": 0.8, ""patch"": 5, ""dist"": 6}",36.127
+Confocal_BPAE_B,NLM,"{""h"": 0.3, ""patch"": 7, ""dist"": 6}",35.873
+Confocal_BPAE_B,NLM,"{""h"": 0.4, ""patch"": 7, ""dist"": 6}",36.117
+Confocal_BPAE_B,NLM,"{""h"": 0.5, ""patch"": 7, ""dist"": 6}",36.265
+Confocal_BPAE_B,NLM,"{""h"": 0.6, ""patch"": 7, ""dist"": 6}",36.286
+Confocal_BPAE_B,NLM,"{""h"": 0.7, ""patch"": 7, ""dist"": 6}",36.219
+Confocal_BPAE_B,NLM,"{""h"": 0.8, ""patch"": 7, ""dist"": 6}",36.104
+Confocal_BPAE_G,NLM,"{""h"": 0.3, ""patch"": 5, ""dist"": 6}",30.720
+Confocal_BPAE_G,NLM,"{""h"": 0.4, ""patch"": 5, ""dist"": 6}",30.812
+Confocal_BPAE_G,NLM,"{""h"": 0.5, ""patch"": 5, ""dist"": 6}",30.840
+Confocal_BPAE_G,NLM,"{""h"": 0.6, ""patch"": 5, ""dist"": 6}",30.782
+Confocal_BPAE_G,NLM,"{""h"": 0.7, ""patch"": 5, ""dist"": 6}",30.647
+Confocal_BPAE_G,NLM,"{""h"": 0.8, ""patch"": 5, ""dist"": 6}",30.462
+Confocal_BPAE_G,NLM,"{""h"": 0.3, ""patch"": 7, ""dist"": 6}",30.534
+Confocal_BPAE_G,NLM,"{""h"": 0.4, ""patch"": 7, ""dist"": 6}",30.744
+Confocal_BPAE_G,NLM,"{""h"": 0.5, ""patch"": 7, ""dist"": 6}",30.841
+Confocal_BPAE_G,NLM,"{""h"": 0.6, ""patch"": 7, ""dist"": 6}",30.789
+Confocal_BPAE_G,NLM,"{""h"": 0.7, ""patch"": 7, ""dist"": 6}",30.621
+Confocal_BPAE_G,NLM,"{""h"": 0.8, ""patch"": 7, ""dist"": 6}",30.392
+Confocal_BPAE_R,NLM,"{""h"": 0.3, ""patch"": 5, ""dist"": 6}",34.387
+Confocal_BPAE_R,NLM,"{""h"": 0.4, ""patch"": 5, ""dist"": 6}",34.546
+Confocal_BPAE_R,NLM,"{""h"": 0.5, ""patch"": 5, ""dist"": 6}",34.655
+Confocal_BPAE_R,NLM,"{""h"": 0.6, ""patch"": 5, ""dist"": 6}",34.661
+Confocal_BPAE_R,NLM,"{""h"": 0.7, ""patch"": 5, ""dist"": 6}",34.544
+Confocal_BPAE_R,NLM,"{""h"": 0.8, ""patch"": 5, ""dist"": 6}",34.327
+Confocal_BPAE_R,NLM,"{""h"": 0.3, ""patch"": 7, ""dist"": 6}",33.980
+Confocal_BPAE_R,NLM,"{""h"": 0.4, ""patch"": 7, ""dist"": 6}",34.235
+Confocal_BPAE_R,NLM,"{""h"": 0.5, ""patch"": 7, ""dist"": 6}",34.442
+Confocal_BPAE_R,NLM,"{""h"": 0.6, ""patch"": 7, ""dist"": 6}",34.491
+Confocal_BPAE_R,NLM,"{""h"": 0.7, ""patch"": 7, ""dist"": 6}",34.349
+Confocal_BPAE_R,NLM,"{""h"": 0.8, ""patch"": 7, ""dist"": 6}",34.063
+Confocal_FISH,NLM,"{""h"": 0.3, ""patch"": 5, ""dist"": 6}",37.519
+Confocal_FISH,NLM,"{""h"": 0.4, ""patch"": 5, ""dist"": 6}",37.583
+Confocal_FISH,NLM,"{""h"": 0.5, ""patch"": 5, ""dist"": 6}",37.567
+Confocal_FISH,NLM,"{""h"": 0.6, ""patch"": 5, ""dist"": 6}",37.466
+Confocal_FISH,NLM,"{""h"": 0.7, ""patch"": 5, ""dist"": 6}",37.305
+Confocal_FISH,NLM,"{""h"": 0.8, ""patch"": 5, ""dist"": 6}",37.112
+Confocal_FISH,NLM,"{""h"": 0.3, ""patch"": 7, ""dist"": 6}",37.418
+Confocal_FISH,NLM,"{""h"": 0.4, ""patch"": 7, ""dist"": 6}",37.484
+Confocal_FISH,NLM,"{""h"": 0.5, ""patch"": 7, ""dist"": 6}",37.419
+Confocal_FISH,NLM,"{""h"": 0.6, ""patch"": 7, ""dist"": 6}",37.255
+Confocal_FISH,NLM,"{""h"": 0.7, ""patch"": 7, ""dist"": 6}",37.045
+Confocal_FISH,NLM,"{""h"": 0.8, ""patch"": 7, ""dist"": 6}",36.826
+Confocal_MICE,NLM,"{""h"": 0.3, ""patch"": 5, ""dist"": 6}",36.229
+Confocal_MICE,NLM,"{""h"": 0.4, ""patch"": 5, ""dist"": 6}",36.650
+Confocal_MICE,NLM,"{""h"": 0.5, ""patch"": 5, ""dist"": 6}",37.025
 Confocal_MICE,NLM,"{""h"": 0.6, ""patch"": 5, ""dist"": 6}",37.243
+Confocal_MICE,NLM,"{""h"": 0.7, ""patch"": 5, ""dist"": 6}",37.267
 Confocal_MICE,NLM,"{""h"": 0.8, ""patch"": 5, ""dist"": 6}",37.132
-Confocal_MICE,NLM,"{""h"": 1.0, ""patch"": 5, ""dist"": 6}",36.602
-Confocal_MICE,NLM,"{""h"": 1.2, ""patch"": 5, ""dist"": 6}",35.960
+Confocal_MICE,NLM,"{""h"": 0.3, ""patch"": 7, ""dist"": 6}",35.621
+Confocal_MICE,NLM,"{""h"": 0.4, ""patch"": 7, ""dist"": 6}",36.309
+Confocal_MICE,NLM,"{""h"": 0.5, ""patch"": 7, ""dist"": 6}",36.938
 Confocal_MICE,NLM,"{""h"": 0.6, ""patch"": 7, ""dist"": 6}",37.291
+Confocal_MICE,NLM,"{""h"": 0.7, ""patch"": 7, ""dist"": 6}",37.325
 Confocal_MICE,NLM,"{""h"": 0.8, ""patch"": 7, ""dist"": 6}",37.125
-Confocal_MICE,NLM,"{""h"": 1.0, ""patch"": 7, ""dist"": 6}",36.419
-Confocal_MICE,NLM,"{""h"": 1.2, ""patch"": 7, ""dist"": 6}",35.635

@@ -1,22 +1,27 @@
 {
   "Confocal_BPAE_B": {
     "gain": 3.963884471802575,
-    "read_var": 1e-06
+    "read_var": 1e-06,
+    "intercept": -3.2031910088149953
   },
   "Confocal_BPAE_G": {
     "gain": 4.032557855324807,
-    "read_var": 1e-06
+    "read_var": 1e-06,
+    "intercept": -7.407404569849824
   },
   "Confocal_BPAE_R": {
     "gain": 4.116174404440458,
-    "read_var": 1e-06
+    "read_var": 1e-06,
+    "intercept": -4.022109759403337
   },
   "Confocal_FISH": {
     "gain": 21.784970527431707,
-    "read_var": 1e-06
+    "read_var": 1e-06,
+    "intercept": -9.973720798333732
   },
   "Confocal_MICE": {
     "gain": 5.109756747706306,
-    "read_var": 1e-06
+    "read_var": 1e-06,
+    "intercept": -2.559876673009163
   }
 }
