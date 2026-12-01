@@ -1,0 +1,22 @@
+{
+  "Confocal_BPAE_B": {
+    "gain": 3.963884471802575,
+    "read_var": 1e-06
+  },
+  "Confocal_BPAE_G": {
+    "gain": 4.032557855324807,
+    "read_var": 1e-06
+  },
+  "Confocal_BPAE_R": {
+    "gain": 4.116174404440458,
+    "read_var": 1e-06
+  },
+  "Confocal_FISH": {
+    "gain": 21.784970527431707,
+    "read_var": 1e-06
+  },
+  "Confocal_MICE": {
+    "gain": 5.109756747706306,
+    "read_var": 1e-06
+  }
+}

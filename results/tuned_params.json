@@ -1,0 +1,52 @@
+{
+  "Confocal_BPAE_B": {
+    "BM3D": {
+      "strength": 1.0
+    },
+    "NLM": {
+      "h": 0.6,
+      "patch": 5,
+      "dist": 6
+    }
+  },
+  "Confocal_BPAE_G": {
+    "BM3D": {
+      "strength": 1.0
+    },
+    "NLM": {
+      "h": 0.6,
+      "patch": 7,
+      "dist": 6
+    }
+  },
+  "Confocal_BPAE_R": {
+    "BM3D": {
+      "strength": 1.0
+    },
+    "NLM": {
+      "h": 0.6,
+      "patch": 5,
+      "dist": 6
+    }
+  },
+  "Confocal_FISH": {
+    "BM3D": {
+      "strength": 1.0
+    },
+    "NLM": {
+      "h": 0.6,
+      "patch": 5,
+      "dist": 6
+    }
+  },
+  "Confocal_MICE": {
+    "BM3D": {
+      "strength": 1.15
+    },
+    "NLM": {
+      "h": 0.6,
+      "patch": 7,
+      "dist": 6
+    }
+  }
+}
