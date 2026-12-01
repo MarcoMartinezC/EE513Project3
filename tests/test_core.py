@@ -158,3 +158,47 @@ def test_denoise_keeps_shape_for_any_size():
     torch.manual_seed(0)
     out = denoise(SmallUNet(), np.zeros((37, 50), np.float32), "cpu")
     assert out.shape == (37, 50)
+
+
+# ---- spot detection ------------------------------------------------------------------------
+
+def _spot_image(points, amp=60.0, size=64):
+    yy, xx = np.mgrid[:size, :size].astype(np.float32)
+    img = np.zeros((size, size), np.float32)
+    for r, c in points:
+        img += amp * np.exp(-((yy - r) ** 2 + (xx - c) ** 2) / (2 * 1.2 ** 2))
+    return img
+
+
+def test_detect_finds_known_spots_and_nothing_else():
+    from fmd_denoise import spots
+    pts = [(10, 10), (10, 40), (30, 25), (50, 50)]
+    img = _spot_image(pts)
+    det = spots.detect(img, T=5.0)
+    assert sorted(map(tuple, det)) == sorted(pts)
+
+
+def test_match_is_one_to_one_within_radius():
+    from fmd_denoise import spots
+    ref = np.array([[10, 10], [20, 20]])
+    det = np.array([[11, 10], [10, 11], [40, 40]])       # two near the first spot, one far away
+    mr, md = spots.match(ref, det)
+    assert list(mr) == [0] and len(md) == 1               # one match only; the far one is false
+
+
+def test_score_counts_missed_false_and_dimmed():
+    from fmd_denoise import spots
+    pts = [(10, 10), (10, 40), (30, 25), (50, 50)]
+    ref = _spot_image(pts)
+    out = _spot_image(pts[:3] + [(40, 10)]) * 0.5          # one lost, one invented, all half as bright
+    s, *_ = spots.score(out, np.array(pts), spots.spot_sums(ref, np.array(pts)), T=5.0)
+    assert s["recall"] == pytest.approx(0.75) and s["false"] == 1
+    assert s["brightness"] == pytest.approx(0.5, abs=0.01)
+
+
+def test_background_mask_keeps_away_from_signal():
+    from fmd_denoise import spots
+    ref = np.zeros((40, 40), np.float32)
+    ref[20, 20] = 50.0
+    bg = spots.background_mask(ref, level=1.0, margin=4)
+    assert not bg[16:25, 16:25].any() and bg[5, 5]

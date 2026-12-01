@@ -47,13 +47,24 @@ uncorrected score is about 0.6 dB low (`tests/test_core.py`).
 
 ```
 pip install -r requirements.txt          # or use the course environment
-python -m pytest                         # 23 tests, a few seconds
+python -m pytest                         # 27 tests, a few seconds
 python scripts/fit_noise_model.py --data path/to/dataset
 python scripts/run_baselines.py   --data path/to/dataset
 for s in 1 2 3; do python scripts/train_n2n.py --data path/to/dataset --seed $s; done
 python scripts/evaluate_n2n.py    --data path/to/dataset --seeds 1 2 3
 python scripts/report.py                 # the results table
+python scripts/check_fabrication.py --data path/to/dataset   # spots, two draws, background
 ```
+
+## Fabrication checks
+
+PSNR can rise while a measurement fails, so every method is also scored on what a microscopist
+measures: spots. A fixed Laplacian-of-Gaussian detector, its threshold set per configuration from the
+tuning fields' references and then frozen, finds spots in the reference and in each output. Reported:
+the fraction of reference spots recovered, the spots reported that the reference lacks (and how many
+of those lie in empty background), and the median brightness of the reference spots in the output.
+Two frames of the same field, denoised separately, show where a method's output depends on the noise
+(lecture 12). Background regions, where the right answer is flat, show invented texture.
 
 ## Method
 
