@@ -62,8 +62,10 @@ With the reference's own residual noise subtracted (`report.py --corrected`) the
 +0.26 dB [+0.16, +0.34]; SSIM gains +0.003 [+0.002, +0.005]. Spot detection, the two-draw test and the
 failure crops are in `figures/` and the report.
 
-**Speed**, one 512 × 512 frame, mean ± sd of 10 runs after a discarded warm-up
-(`scripts/export_onnx.py`, numbers in `results/deploy.json`): *to be filled in from the export run.*
+**Speed**, one 512 × 512 frame on an Apple M4 MacBook Pro, mean ± sd of 10 runs after a discarded
+warm-up (`scripts/export_onnx.py`, `results/deploy.json`): the exported network takes 76.3 ± 0.6 ms
+with onnxruntime on the CPU (8-bit: 54.6 ± 2.1 ms, costing 0.10 dB), against 1,747.6 ± 13.1 ms for
+BM3D on the same CPU.
 
 ## Data
 
