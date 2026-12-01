@@ -46,7 +46,7 @@ def main():
     (REPO / "figures").mkdir(exist_ok=True)
 
     models, fig_rows = {}, []
-    print(f"{'configuration':18s} {'gain DN/photon':>15s} {'read sd DN':>11s} {'bleach % over stack':>21s}"
+    print(f"{'configuration':18s} {'gain DN/photon':>15s} {'intercept DN²':>14s} {'bleach % over stack':>21s}"
           f"   floor: observed/predicted variance")
     for config in args.configs:
         means, variances, stacks = [], [], []
@@ -64,7 +64,7 @@ def main():
         b_mean, b_sd = bleaching(stacks)
         floor = floor_ratio(c, med, model)
         floor_txt = ", ".join(f"{k} DN: {r:.2f}" for k, r in list(floor.items())[:4]) or "no bins below 5 DN"
-        print(f"{config:18s} {model.gain:15.3f} {np.sqrt(model.read_var):11.2f} "
+        print(f"{config:18s} {model.gain:15.3f} {model.intercept:14.2f} "
               f"{b_mean:+14.2f} ± {b_sd:4.2f}   {floor_txt}")
         fig_rows.append((config, c, med, model))
 

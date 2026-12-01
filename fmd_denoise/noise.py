@@ -23,7 +23,8 @@ from .data import WHITE, BLACK
 @dataclass
 class NoiseModel:
     gain: float          # DN per photon
-    read_var: float      # DN^2
+    read_var: float      # DN^2, the fitted intercept, floored at 0
+    intercept: float = 0.0   # the fitted intercept as found, which can be negative (see fit_line)
 
     def variance(self, m):
         return self.gain * np.asarray(m) + self.read_var
@@ -33,7 +34,8 @@ class NoiseModel:
 
     @classmethod
     def from_json(cls, d):
-        return cls(gain=float(d["gain"]), read_var=float(d["read_var"]))
+        return cls(gain=float(d["gain"]), read_var=float(d["read_var"]),
+                   intercept=float(d.get("intercept", d["read_var"])))
 
 
 def save_models(models, path):
@@ -73,20 +75,25 @@ def binned(means, variances, lo=0.0, hi=None, n_bins=60, min_count=200):
 
 def fit_line(centers, meds, counts, fit_from=5.0):
     """Least-squares line through the binned points with mean >= fit_from DN, each bin weighted
-    by sqrt(count). Bins below fit_from sit near the black-level floor and are checked, not fit."""
+    by sqrt(count). Bins below fit_from sit near the black-level floor and are checked, not fit.
+
+    The intercept is the read noise variance only if the black level is exactly right. A black level
+    off by d DN shifts every mean by d, so the line's intercept becomes read_var - gain * d, which
+    can be negative when read noise is small (a photon-counting detector's is). The raw intercept is
+    kept for the report; the model uses max(intercept, 0), since a variance cannot be negative."""
     sel = centers >= fit_from
     if sel.sum() < 3:
         raise ValueError("too few bins above the floor to fit a line")
     w = np.sqrt(counts[sel])
     A = np.stack([centers[sel], np.ones(sel.sum())], 1) * w[:, None]
     (gain, read_var), *_ = np.linalg.lstsq(A, meds[sel] * w, rcond=None)
-    return NoiseModel(gain=float(gain), read_var=float(max(read_var, 1e-6)))
+    return NoiseModel(gain=float(gain), read_var=float(max(read_var, 1e-6)), intercept=float(read_var))
 
 
 def floor_ratio(centers, meds, model, below=5.0):
     """Observed over predicted variance for the bins near the floor. Well under 1 means noise
     just above the black level was cut off, so dark pixels' averages are biased upward."""
-    sel = centers < below
+    sel = (centers < below) & (model.variance(centers) > 0.05)   # skip bins predicted near 0
     return {f"{c:.2f}": float(v / model.variance(c)) for c, v in zip(centers[sel], meds[sel])}
 
 

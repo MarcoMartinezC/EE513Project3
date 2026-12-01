@@ -14,7 +14,9 @@ from skimage.restoration import denoise_nl_means
 from .noise import gat_forward, gat_inverse
 
 BM3D_GRID = [{"strength": s} for s in (0.7, 0.85, 1.0, 1.15, 1.3, 1.5)]
-NLM_GRID = [{"h": h, "patch": p, "dist": 6} for p in (5, 7) for h in (0.6, 0.8, 1.0, 1.2)]
+# h was widened downward after the first run on the real data picked h = 0.6, the old grid's edge,
+# in all five configurations. Patch sizes 5 and 7 scored within 0.2 dB of each other.
+NLM_GRID = [{"h": h, "patch": p, "dist": 6} for p in (5, 7) for h in (0.3, 0.4, 0.5, 0.6, 0.7, 0.8)]
 
 
 def bm3d_gat(y, model, strength=1.0):
