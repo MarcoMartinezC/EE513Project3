@@ -1,0 +1,47 @@
+{
+  "hardware": "Apple M4, Darwin 27.0.0",
+  "export_check_max_abs_diff_dn": 0.0001220703125,
+  "int8_cost_db": {
+    "mean": -0.0959545384562773,
+    "sd": 0.133815737803038,
+    "ci95": [
+      -0.15386595963560076,
+      -0.03959645485502828
+    ],
+    "fields": 20,
+    "psnr32_mean": 37.026828601929815,
+    "psnr8_mean": 36.930874063473546
+  },
+  "sizes_kB": {
+    "fp32": 1914.615,
+    "int8": 529.694
+  },
+  "image": "512 x 512, frame 0 of Confocal_BPAE_B field 17",
+  "timing": {
+    "N2N, onnxruntime CPU, 32-bit": {
+      "mean_ms": 76.3388791878242,
+      "sd_ms": 0.5920310585330054,
+      "runs": 10
+    },
+    "N2N, onnxruntime CPU, 8-bit": {
+      "mean_ms": 54.57868739613332,
+      "sd_ms": 2.09445979689997,
+      "runs": 10
+    },
+    "N2N, PyTorch CPU": {
+      "mean_ms": 165.2037916937843,
+      "sd_ms": 1.2605803332704184,
+      "runs": 10
+    },
+    "N2N, PyTorch GPU (mps)": {
+      "mean_ms": 25.357024994445965,
+      "sd_ms": 0.14892361219440234,
+      "runs": 10
+    },
+    "BM3D (with Anscombe), CPU": {
+      "mean_ms": 1747.5813583820127,
+      "sd_ms": 13.063008567008806,
+      "runs": 5
+    }
+  }
+}
