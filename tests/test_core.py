@@ -202,3 +202,31 @@ def test_background_mask_keeps_away_from_signal():
     ref[20, 20] = 50.0
     bg = spots.background_mask(ref, level=1.0, margin=4)
     assert not bg[16:25, 16:25].any() and bg[5, 5]
+
+
+def test_half_references_are_disjoint_and_exclude_frame_k():
+    stack = np.arange(7, dtype=np.uint8)[:, None, None] * np.ones((7, 2, 2), np.uint8)   # frame i has value i
+    a, b = data.half_references(stack, 3)
+    # others = 0,1,2,4,5,6 -> halves 0,2,5 and 1,4,6
+    assert a[0, 0] == pytest.approx(np.mean([0, 2, 5]) - data.BLACK)
+    assert b[0, 0] == pytest.approx(np.mean([1, 4, 6]) - data.BLACK)
+
+
+def test_stable_points_keep_only_spots_in_both_halves():
+    from fmd_denoise import spots
+    ref = np.array([[10, 10], [20, 20], [30, 30]])
+    a = np.array([[10, 11], [20, 20]])
+    b = np.array([[11, 10], [40, 40]])
+    assert spots.stable_points(ref, a, b).tolist() == [[10, 10]]
+
+
+def test_choose_k_rises_until_halves_agree():
+    """Two half-references of the same spots under independent noise: a low k detects noise peaks
+    that differ between halves, so the chosen k must be above the lowest one."""
+    from fmd_denoise import spots
+    rng = np.random.default_rng(0)
+    clean = _spot_image([(10, 10), (10, 40), (30, 25), (50, 50)], amp=30)
+    halves = [(clean + rng.normal(0, 1.0, clean.shape), clean + rng.normal(0, 1.0, clean.shape)) for _ in range(2)]
+    refs = [(a + b) / 2 for a, b in halves]
+    k, T, tried = spots.choose_k(refs, halves, target=0.9)
+    assert k > spots.K_GRID[0] and tried[-1]["f1"] >= 0.9

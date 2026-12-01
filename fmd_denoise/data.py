@@ -92,6 +92,15 @@ def loo_reference(stack, k):
     return ((total - stack[k]) / (n - 1)).astype(np.float32) - BLACK
 
 
+def half_references(stack, k):
+    """Two independent references for frame k: the means of two disjoint halves of the other
+    frames (alternate frames, so slow fading affects both alike), black-subtracted. A feature
+    present in both is in the sample, not in either half's leftover noise."""
+    others = [i for i in range(len(stack)) if i != k]
+    halves = others[0::2], others[1::2]
+    return tuple(stack[list(h)].mean(axis=0, dtype=np.float64).astype(np.float32) - BLACK for h in halves)
+
+
 def saturated_mask(stack):
     """True where any frame reached 255: the true value there is unknown, so scores skip it."""
     return (stack == WHITE).any(axis=0)

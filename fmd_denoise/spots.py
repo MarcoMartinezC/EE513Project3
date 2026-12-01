@@ -4,11 +4,18 @@ read their brightness. A denoiser that wins on PSNR but loses dim spots or inven
 that measurement, so every method is scored on it.
 
 The detector is fixed and the same for every image: a Laplacian of Gaussian at one scale (sigma,
-matched to diffraction-limited spots a few pixels across), whose local maxima above a threshold T are
-spots. T is set per configuration from the tuning fields' references only, as k times the robust
-standard deviation of the LoG response, and then frozen. Reference spots are the detections in the
-leave-one-out reference; a method's spots are the detections in its output, matched to reference
-spots within `radius` pixels, each used once.
+matched to features a few pixels across), whose local maxima above a threshold T are spots.
+
+A reference spot must be real, not leftover noise in the reference: it counts only if it is also
+detected in both of two independent half-references (the other frames split in two). T is k times
+the robust standard deviation of the reference's LoG response, with k chosen per configuration on
+the tuning fields as the smallest value at which the two half-references agree (F1 >= 0.9); then
+frozen. A method's spots are the detections in its output, matched to reference spots within
+`radius` pixels, each used once.
+
+The first version took k = 5 for every configuration. On the real data that put T near the
+reference's own noise in mostly dark images, so hundreds of "reference spots" per frame were noise
+and texture no method could recover. The split-half rule replaced it.
 """
 
 import numpy as np
@@ -33,6 +40,43 @@ def robust_sd(x):
 def threshold_from(references, k=5.0, sigma=SIGMA):
     """k times the robust standard deviation of the LoG response, pooled over reference images."""
     return k * robust_sd(np.concatenate([log_response(r, sigma).ravel() for r in references]))
+
+
+K_GRID = (3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30)
+
+
+def f1(a_pts, b_pts, radius=RADIUS):
+    """Agreement between two point sets: 2 * matches / (len(a) + len(b))."""
+    if len(a_pts) + len(b_pts) == 0:
+        return 1.0
+    ma, _ = match(a_pts, b_pts, radius)
+    return 2 * len(ma) / (len(a_pts) + len(b_pts))
+
+
+def choose_k(references, halves, target=0.9, grid=K_GRID, mask=None, sigma=SIGMA):
+    """Smallest k whose detections in the two half-references agree with F1 >= target, averaged
+    over the given (tuning) frames. Returns k, T, and the F1 and spot count at each k tried."""
+    sd = robust_sd(np.concatenate([log_response(r, sigma).ravel() for r in references]))
+    tried = []
+    for k in grid:
+        T = k * sd
+        scores = [f1(detect(a, T), detect(b, T)) for a, b in halves]
+        counts = [len(stable_points(detect(r, T), detect(a, T), detect(b, T)))
+                  for r, (a, b) in zip(references, halves)]
+        tried.append({"k": k, "T": T, "f1": float(np.mean(scores)), "spots": float(np.mean(counts))})
+        if np.mean(scores) >= target:
+            return k, T, tried
+    return grid[-1], grid[-1] * sd, tried
+
+
+def stable_points(ref_pts, a_pts, b_pts, radius=RADIUS):
+    """Reference detections also found in both half-references."""
+    if len(ref_pts) == 0:
+        return ref_pts
+    ma, _ = match(ref_pts, a_pts, radius)
+    mb, _ = match(ref_pts, b_pts, radius)
+    keep = np.intersect1d(ma, mb)
+    return ref_pts[keep]
 
 
 def detect(img, T, sigma=SIGMA, mask=None):

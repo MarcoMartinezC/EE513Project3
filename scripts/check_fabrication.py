@@ -3,9 +3,10 @@ Does a denoiser erase spots, invent them, or dim them? Every method is checked o
 
     python scripts/check_fabrication.py --data path/to/dataset
 
-1. Spot detection (fmd_denoise/spots.py). The detector threshold of each configuration is set from
-   the tuning fields' references alone and written to results/spot_thresholds.json before any test
-   field is loaded. On each test frame: the fraction of reference spots each method recovers, the
+1. Spot detection (fmd_denoise/spots.py). A reference spot counts only if it also appears in two
+   independent half-references, so leftover noise in the reference cannot make one. The detector
+   threshold of each configuration is the lowest at which the half-references agree (F1 >= 0.9 on
+   the tuning fields alone), written to results/spot_thresholds.json before any test field is loaded. On each test frame: the fraction of reference spots each method recovers, the
    spots it reports that the reference does not have (and how many of those sit in empty
    background), and the median brightness of the reference spots in its output relative to the
    reference.
@@ -46,14 +47,22 @@ REPO = Path(__file__).resolve().parents[1]
 ORDER = ["noisy", "NLM", "BM3D", "N2N"]
 
 
-def thresholds(root, configs, k):
+def thresholds(root, configs, target):
     out = {}
     for config in configs:
-        refs = [ref for f in data.TUNE_FIELDS for _, _, ref, _, _ in frames_of(root, config, f, "tune", 2)]
-        T = spots.threshold_from(refs, k)
-        counts = [len(spots.detect(r, T)) for r in refs]
-        out[config] = {"T": T, "k": k, "ref_spots_per_tuning_frame": counts}
-        print(f"  {config:16s} T = {T:7.3f}   reference spots per tuning frame: {counts}")
+        refs, halves = [], []
+        for f in data.TUNE_FIELDS:
+            data.require_split(f, "tune")
+            stack = data.load_stack(root, config, f)
+            for k in range(2):
+                refs.append(data.loo_reference(stack, k))
+                halves.append(data.half_references(stack, k))
+        k, T, tried = spots.choose_k(refs, halves, target)
+        out[config] = {"k": k, "T": T, "target_f1": target, "tried": tried}
+        chosen = next(t for t in tried if t["k"] == k)
+        flag = "" if chosen["f1"] >= target else "   WARNING: target not reached; largest k used"
+        print(f"  {config:16s} k = {k:3g}  T = {T:7.3f}  half-reference F1 = {chosen['f1']:.2f}  "
+              f"reproducible reference spots per tuning frame = {chosen['spots']:.0f}{flag}")
     return out
 
 
@@ -81,8 +90,14 @@ def summarize(rows, two):
             if r["method"] == m:
                 by_field.setdefault((r["config"], r["field"]), []).append(r)
         def stat(key):
-            v = [np.nanmean([x[key] for x in rs]) for rs in by_field.values()]
-            return np.nanmean(v), np.nanstd(v, ddof=1)
+            """Mean over frames within a field, then mean and sd over fields; fields where the
+            quantity is undefined (no background, no reference spots) are left out."""
+            v = []
+            for rs in by_field.values():
+                vals = [r[key] for r in rs if not np.isnan(r[key])]
+                if vals:
+                    v.append(np.mean(vals))
+            return (np.mean(v), np.std(v, ddof=1)) if len(v) > 1 else (np.nan, np.nan)
         cells = [f"{stat('recall')[0]:.3f} ± {stat('recall')[1]:.3f}",
                  f"{stat('false')[0]:.1f} ± {stat('false')[1]:.1f}",
                  f"{stat('false_background')[0]:.1f}",
@@ -116,7 +131,8 @@ def main():
     ap.add_argument("--configs", nargs="*", default=data.CONFIGS)
     ap.add_argument("--seed", type=int, default=1, help="which trained N2N model")
     ap.add_argument("--frames", type=int, default=2, help="test frames per field (at least 2)")
-    ap.add_argument("--k", type=float, default=5.0, help="detector threshold in robust sds")
+    ap.add_argument("--target-f1", type=float, default=0.9,
+                    help="half-reference agreement the detector threshold must reach on the tuning fields")
     ap.add_argument("--crop", type=int, default=64)
     ap.add_argument("--two-draw-config", default="Confocal_MICE")
     ap.add_argument("--device", default="auto")
@@ -132,7 +148,7 @@ def main():
     net.load_state_dict(saved["state"])
 
     print("detector thresholds, from the tuning fields only:")
-    T = thresholds(root, args.configs, args.k)
+    T = thresholds(root, args.configs, args.target_f1)
     (REPO / "results" / "spot_thresholds.json").write_text(json.dumps(T, indent=2))
 
     rows, two, crops, draw_example = [], [], {}, None
@@ -141,8 +157,12 @@ def main():
         best = None
         for f in data.TEST_FIELDS:
             outs_by_frame = []
+            stack = data.load_stack(root, config, f)
             for k, y, ref, mask, _ in frames_of(root, config, f, "test", args.frames):
-                ref_pts = spots.detect(ref, thr, mask=mask)
+                half_a, half_b = data.half_references(stack, k)
+                ref_pts = spots.stable_points(spots.detect(ref, thr, mask=mask),
+                                              spots.detect(half_a, thr, mask=mask),
+                                              spots.detect(half_b, thr, mask=mask))
                 ref_sums = spots.spot_sums(ref, ref_pts)
                 bg = spots.background_mask(ref) & mask
                 outs = {"noisy": y}
