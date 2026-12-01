@@ -1,0 +1,52 @@
+{
+  "Confocal_BPAE_B": {
+    "T": 0.8875899953171611,
+    "k": 5.0,
+    "ref_spots_per_tuning_frame": [
+      703,
+      701,
+      397,
+      395
+    ]
+  },
+  "Confocal_BPAE_G": {
+    "T": 20.046352349638937,
+    "k": 5.0,
+    "ref_spots_per_tuning_frame": [
+      272,
+      272,
+      334,
+      331
+    ]
+  },
+  "Confocal_BPAE_R": {
+    "T": 2.976288968659937,
+    "k": 5.0,
+    "ref_spots_per_tuning_frame": [
+      2050,
+      2048,
+      1494,
+      1490
+    ]
+  },
+  "Confocal_FISH": {
+    "T": 1.0709767573848366,
+    "k": 5.0,
+    "ref_spots_per_tuning_frame": [
+      612,
+      618,
+      1130,
+      1133
+    ]
+  },
+  "Confocal_MICE": {
+    "T": 2.6006253827512262,
+    "k": 5.0,
+    "ref_spots_per_tuning_frame": [
+      609,
+      609,
+      745,
+      746
+    ]
+  }
+}
