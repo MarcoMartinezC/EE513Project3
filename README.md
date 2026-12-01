@@ -1,0 +1,57 @@
+# Self-supervised denoising of fluorescence microscopy
+
+EE 513 Project 3, Track C. A Noise2Noise denoiser for single raw confocal frames, compared with tuned
+BM3D and non-local means, scored against the average of other frames of the same field of view.
+
+*Work in progress: results, the pipeline diagram and the before/after images are added as each stage runs.*
+
+## Data
+
+The [Fluorescence Microscopy Denoising (FMD) dataset](https://github.com/yinhaoz/denoising-fluorescence)
+(Zhang et al., CVPR 2019), the five confocal configurations only: BPAE cells in three channels,
+zebrafish, and mouse brain. Each has 20 fields of view with 50 raw 8-bit frames of 512 × 512.
+The dataset is not in this repository (3.2 GB).
+
+**Download.** The authors' `download_dataset.sh` no longer works, because Google Drive now answers its
+requests with a web page. Use `scripts/download_confocal.sh`, which fetches the same archives with
+`gdown`, then point the scripts at the resulting folder with `--data` or `FMD_ROOT`.
+
+**Checked properties** (`scripts/check_clipping.py`):
+
+- frames are 8-bit, using all 255 levels;
+- no pixel is 0; 30 to 47 percent of pixels in three configurations read exactly 3, the reading of a
+  pixel that caught no photon, so 3 DN is subtracted as the black level;
+- under 0.04 percent of pixels reach 255 in every field except zebrafish field 9 (2.7 percent), which
+  is left out of training. Pixels saturated in any frame are left out of every score.
+
+**Split, by field of view, never by frame or patch.** The same field numbers in every configuration:
+
+| use | fields |
+|---|---|
+| training the network, fitting the noise model | 1 to 14 (zebrafish 9 excluded) |
+| tuning every method's settings | 15, 16 |
+| reported numbers | 17 to 20 |
+
+The code enforces this: every step that trains or tunes calls `data.require_split`, which refuses a
+test field (and a test checks it).
+
+## Reference
+
+Frame *k* of a field is scored against the mean of the other 49 frames of that field, so the
+reference's noise is independent of the input. That reference still has residual noise, which adds to
+every method's measured error. `psnr_corrected` subtracts its predicted size using the noise model;
+on synthetic data with a known clean image it agrees with the true PSNR to within 0.1 dB, where the
+uncorrected score is about 0.6 dB low (`tests/test_core.py`).
+
+## Reproduce
+
+```
+pip install -r requirements.txt          # or use the course environment
+python -m pytest                         # 20 tests, a few seconds
+python scripts/fit_noise_model.py --data path/to/dataset
+python scripts/run_baselines.py   --data path/to/dataset
+```
+
+## Results
+
+*To be filled in.*

@@ -1,0 +1,12 @@
+numpy
+opencv-python
+scikit-image
+scipy
+matplotlib
+bm3d
+pytest
+# for the Noise2Noise stage and the deployed artifact (week 3)
+torch
+onnx
+onnxscript
+onnxruntime

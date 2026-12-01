@@ -1,0 +1,16 @@
+# The FMD download (3.2 GB): never commit it. See the README for the download step.
+dataset/
+data/
+*.tar
+
+# Trained weights and exports are rebuilt by the scripts; commit only the small sample model if needed.
+models/*.pt
+exported/
+
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+.DS_Store
+desktop.ini

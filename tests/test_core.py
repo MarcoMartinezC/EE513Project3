@@ -1,0 +1,133 @@
+"""Tests for the core functions: splits, loading, references, the noise model, and the scores."""
+
+import numpy as np
+import pytest
+
+from fmd_denoise import data, metrics
+from fmd_denoise.noise import NoiseModel, binned, fit_line, gat_forward, gat_inverse, pixel_moments
+from tests import synthetic
+
+
+@pytest.fixture(scope="module")
+def fake_root(tmp_path_factory):
+    root = tmp_path_factory.mktemp("fmd")
+    cleans = synthetic.make(root, configs=("Confocal_FISH",), n_fields=20, n_frames=12, size=64)
+    return root, cleans
+
+
+# ---- splits and loading -----------------------------------------------------------------
+
+def test_splits_disjoint_and_cover_all_fields():
+    tr, tu, te = (set(data.fields(s)) for s in ("train", "tune", "test"))
+    assert not (tr & tu or tr & te or tu & te)
+    assert tr | tu | te == set(range(1, 21))
+
+
+@pytest.mark.parametrize("split", ["train", "tune"])
+def test_no_test_field_passes_a_train_or_tune_guard(split):
+    for f in data.TEST_FIELDS:
+        with pytest.raises(ValueError):
+            data.require_split(f, split)
+
+
+def test_excluded_field_is_a_training_field():
+    assert all(f in data.TRAIN_FIELDS for _, f in data.EXCLUDE)
+
+
+def test_load_stack_skips_desktop_ini(fake_root):
+    root, _ = fake_root
+    stack = data.load_stack(root, "Confocal_FISH", 3)
+    assert stack.shape == (12, 64, 64) and stack.dtype == np.uint8
+    assert not stack.flags.writeable
+
+
+# ---- references ---------------------------------------------------------------------------
+
+def test_loo_reference_matches_explicit_mean():
+    rng = np.random.default_rng(1)
+    stack = rng.integers(1, 255, (7, 5, 6), dtype=np.uint8)
+    for k in (0, 3, 6):
+        expected = np.delete(stack, k, axis=0).astype(np.float64).mean(axis=0) - data.BLACK
+        np.testing.assert_allclose(data.loo_reference(stack, k), expected, atol=1e-4)
+
+
+def test_loo_reference_is_independent_of_frame_k():
+    stack = np.full((4, 3, 3), 10, np.uint8)
+    changed = stack.copy()
+    changed[2] = 200
+    np.testing.assert_array_equal(data.loo_reference(stack, 2), data.loo_reference(changed, 2))
+
+
+def test_saturated_mask():
+    stack = np.full((3, 2, 2), 50, np.uint8)
+    stack[1, 0, 1] = 255
+    assert data.saturated_mask(stack).tolist() == [[False, True], [False, False]]
+
+
+# ---- noise model --------------------------------------------------------------------------
+
+def test_fit_recovers_known_gain_and_read_noise(fake_root):
+    root, _ = fake_root
+    means, variances = [], []
+    for f in range(1, 15):
+        m, v = pixel_moments(data.load_stack(root, "Confocal_FISH", f))
+        means.append(m); variances.append(v)
+    c, med, n = binned(np.concatenate(means), np.concatenate(variances), min_count=50)
+    model = fit_line(c, med, n)
+    assert model.gain == pytest.approx(synthetic.GAIN, rel=0.1)
+    # rounding to whole DN adds 1/12 DN^2 to the read variance
+    assert model.read_var == pytest.approx(synthetic.READ_SD ** 2 + 1 / 12, abs=0.6)
+
+
+@pytest.mark.parametrize("photons", [5, 20, 100])
+def test_gat_makes_noise_unit_variance(photons):
+    model = NoiseModel(gain=4.0, read_var=1.0)
+    rng = np.random.default_rng(0)
+    dn = 4.0 * rng.poisson(photons, 200_000) + rng.standard_normal(200_000)
+    assert gat_forward(dn, model).std() == pytest.approx(1.0, abs=0.03)
+
+
+@pytest.mark.parametrize("photons", [1, 2, 10, 100])
+def test_gat_inverse_is_unbiased(photons):
+    """An ideal denoiser outputs E[D]; inverting it must give back the true mean."""
+    model = NoiseModel(gain=4.0, read_var=1.0)
+    rng = np.random.default_rng(0)
+    dn = 4.0 * rng.poisson(photons, 400_000) + rng.standard_normal(400_000)
+    recovered = gat_inverse(np.array([gat_forward(dn, model).mean()]), model)[0] / 4.0
+    assert recovered == pytest.approx(photons, rel=0.03, abs=0.05)
+
+
+# ---- scores -------------------------------------------------------------------------------
+
+def test_psnr_known_value():
+    ref = np.zeros((10, 10), np.float32)
+    assert metrics.psnr(ref, ref + 2.55) == pytest.approx(40.0, abs=1e-6)   # error 1% of the peak
+
+
+def test_psnr_mask_skips_pixels():
+    ref = np.zeros((2, 2), np.float32)
+    est = np.array([[2.55, 2.55], [2.55, 100.0]], np.float32)
+    mask = np.array([[True, True], [True, False]])
+    assert metrics.psnr(ref, est, mask) == pytest.approx(40.0, abs=1e-6)
+
+
+def test_bootstrap_interval_contains_mean():
+    v = np.array([1.0, 2.0, 3.0, 4.0])
+    lo, hi = metrics.bootstrap_ci(v)
+    assert lo < v.mean() < hi
+
+
+def test_corrected_psnr_matches_truth_on_known_answer(tmp_path):
+    """Synthetic fields have a known clean image: the leave-one-out score, corrected for the
+    reference's own noise, must agree with the score against the truth."""
+    from fmd_denoise.baselines import bm3d_gat
+    cleans = synthetic.make(tmp_path, configs=("Confocal_FISH",), n_fields=20, n_frames=50, size=64, seed=3)
+    model = NoiseModel(gain=synthetic.GAIN, read_var=synthetic.READ_SD ** 2 + 1 / 12)
+    stack = data.load_stack(tmp_path, "Confocal_FISH", 17)
+    clean = cleans[("Confocal_FISH", 17)]
+    mask = ~data.saturated_mask(stack)
+    y, ref = data.signal(stack[0]), data.loo_reference(stack, 0)
+    for est in (y, bm3d_gat(y, model)):
+        truth = metrics.psnr(clean, est, mask)
+        assert metrics.psnr_corrected(ref, est, model, 49, mask) == pytest.approx(truth, abs=0.25)
+        assert metrics.psnr(ref, est, mask) < truth          # uncorrected is pessimistic
